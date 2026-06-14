@@ -1,0 +1,145 @@
+body {
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+   background: linear-gradient(to right, #74ebd5, #ACB6E5);
+   margin: 0;
+   padding: 0;
+}
+
+.container {
+   width: 30%;	   
+   margin-left: 10px; /* Смещаем влево */
+   margin-top: 20px; /* Отступ сверху */
+   padding: 30px 40px;
+   background-color: #fff;
+   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+   border-radius: 12px;
+   align-self: flex-start; /* Прижимаем контейнер к левому краю */   
+}
+nav {
+   background: linear-gradient(to right, #74ebd5, #ACB6E5);
+   padding: 10px;
+   text-align: center;
+}
+nav a {
+   color: black;
+   margin: 0 15px;
+   text-decoration: none;
+   font-weight: bold;
+}
+nav a:hover {
+   text-decoration: underline;
+}
+main {
+   flex: 1;
+   max-width: 900px;
+   margin: 30px auto;
+   background: white;
+   padding: 20px;
+   border-radius: 8px;
+   box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+h1 {
+   margin-top: 0;
+   color: black;
+   text-align: center;
+}
+details {
+   margin: 20px auto;
+   width: 95%; /* Занимает почти всю ширину */
+   max-width: 1200px; /* Максимальная ширина для больших экранов */
+   border: 1px solid #ccc;
+   border-radius: 8px;
+   background-color: #fff;
+   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+summary {
+   background-color: #d3e0f0; /* Светло-голубой для заголовка */
+   padding: 15px 20px;
+   cursor: pointer;
+   font-weight: bold;
+   font-size: 1.2em;
+   border-radius: 8px 8px 0 0;
+   outline: none; /* Убираем синий контур при фокусе */
+}
+
+summary:hover {
+   background-color: #c0d3e9;
+}
+
+details[open] summary {
+   border-radius: 8px 8px 0 0; /* Убеждаемся, что скругление сохраняется */
+}
+
+.details-content {
+   padding: 20px;
+}
+
+.ScheduleParties-table {
+   width: 100%;
+   border-collapse: collapse;
+   margin-top: 20px;
+}
+.ScheduleParties-table th,
+.ScheduleParties-table td {
+   border: 1px solid #ddd;
+   padding: 12px 15px;
+   text-align: center;
+}
+.ScheduleParties-table th {
+   background-color: #4CAF50; /* Цвет шапки таблицы */
+   color: white;
+   font-weight: bold;
+}
+.ScheduleParties-table tbody tr:nth-child(even) {
+   background-color: #f2f2f2; /* Чередование цветов строк */
+}
+.ScheduleParties-table tbody tr:hover {
+   background-color: #ddd; /* Эффект при наведении */
+}
+/* Стили для кнопки редактирования */
+.edit-button {
+   background-color: #ffc107;
+   color: black;
+   padding: 8px 12px;
+   border: none;
+   border-radius: 4px;
+   cursor: pointer;
+   font-size: 0.9em;
+   margin: 0 2px;
+}
+.edit-button:hover {
+   background-color: #e0a800;
+}
+.save-button {
+   background-color: #4CAF50; /* Зеленый */
+   color: white;
+   font-weight: bold;
+}
+.cancel-button {
+   background-color: #f44336; /* Красный */
+   color: white;
+   font-weight: bold;
+}
+
+/* Стили для input полей внутри редактируемой строки */
+input[type="text"],
+input[type="datetime-local"],
+input[type="number"] {
+   width: 90%;
+   padding: 8px;
+   margin: 0;
+   border: 1px solid #ccc;
+   border-radius: 4px;
+   box-sizing: border-box; /* Учитывает padding и border в общей ширине */
+}
+/* Класс для выделения редактируемой строки */
+.editing-row {
+   background-color: #fff3cd !important; /* Желтоватый фон для редактируемой строки */
+}
+.editing-row input[type="text"]:read-only {
+   background-color: #f8f9fa; /* Светлый фон для readonly поля ID */
+   cursor: not-allowed;
+}
+
+   

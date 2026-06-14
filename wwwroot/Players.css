@@ -1,0 +1,285 @@
+body {
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+   background: linear-gradient(to right, #74ebd5, #ACB6E5);
+   margin: 0;
+   padding: 0;
+}
+
+.container {
+   width: 30%;	   
+   margin-left: 10px; /* Смещаем влево */
+   margin-top: 20px; /* Отступ сверху */
+   padding: 30px 40px;
+   background-color: #fff;
+   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+   border-radius: 12px;
+   align-self: flex-start; /* Прижимаем контейнер к левому краю */   
+}
+nav {
+   background: linear-gradient(to right, #74ebd5, #ACB6E5);
+   padding: 10px;
+   text-align: center;
+}
+nav a {
+   color: black;
+   margin: 0 15px;
+   text-decoration: none;
+   font-weight: bold;
+}
+nav a:hover {
+   text-decoration: underline;
+}
+main {
+   flex: 1;
+   max-width: 900px;
+   margin: 30px auto;
+   background: white;
+   padding: 20px;
+   border-radius: 8px;
+   box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+h1 {
+   margin-top: 0;
+   color: black;
+}
+/* Стили для раскрывающегося списка */
+details {
+	background-color: #f0f8ff; /* Синий фон для блока */
+	border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+summary {
+	 padding: 15px 20px;
+     font-size: 1.3em;
+     font-weight: bold;
+     color: #4682b4; /* Цвет текста заголовка */
+     outline: none; /* Убираем стандартный контур при фокусе */
+     list-style: none; /* Убираем стандартный маркер */
+     position: relative;
+     transition: color 0.3s ease;
+}
+summary::-webkit-details-marker {
+	display: none; /* Скрываем маркер в веб-браузерах */
+}
+summary:hover {
+    color: #ff6b6b; /* Цвет при наведении */
+}
+
+details[open] > summary {
+    border-bottom: 1px solid #e0e0e0; /* Добавляем разделитель, когда открыто */
+    color: #ff6b6b; /* Цвет при открытии */
+}
+details[open] > summary::before {
+    content: '-'; /* Меняем символ на "-" когда блок открыт */
+    position: absolute;
+    right: 20px;
+    font-size: 1.5em;
+}
+
+details:not([open]) > summary::before {
+    content: '+'; /* Символ "+" когда блок закрыт */
+    position: absolute;
+    right: 20px;
+    font-size: 1.5em;
+}
+.player-list {
+	padding: 15px 20px;
+	list-style: disc; 
+	margin-left: 20px;
+}
+.player-item-details {
+    margin-bottom: 8px;
+}
+.player-item-details strong {
+    color: #555;
+}	
+nav a.active {
+   text-decoration: underline;
+}
+table {
+   border-collapse: collapse;
+}
+td {
+   width: 50px;
+   height: 50px;
+   text-align: center;
+   vertical-align: middle;
+   font-size: 24px;
+}
+.white {
+   background-color: bisque;
+}
+.black {
+   background-color: sandybrown;
+}
+form-group {
+   margin-bottom: 10px; /* отступ между полями */
+}
+label {
+   display: block; /* делает метки максимально сверху над полем */
+   margin-bottom: 4px; /* отступ между меткой и полем */
+}
+
+input {
+   width: 100%; /* если нужно, чтобы поля были шириной контейнера */
+   box-sizing: border-box; /* чтобы padding не выходил за рамки */
+   padding: 12px 15px;
+   margin-bottom: 12px;
+   border: 1px solid #ccc;
+   border-radius: 8px;
+   font-size: 1em;
+   transition: border 0.3s ease;
+}
+/* Стили для фильтрации и таблицы турниров */
+.filter-form {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    /* Убираем display: flex; так как теперь это будет на отдельной панели */
+    /* display: flex; */
+    /* gap: 10px; */
+    /* flex-wrap: wrap; */
+}
+
+.filter-form input[type="text"],
+.filter-form input[type="date"],
+.filter-form select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    min-width: 120px; /* Минимальная ширина для полей */
+    margin-right: 10px; /* Добавляем отступ справа между элементами формы */
+    margin-bottom: 10px; /* Отступ снизу для переноса */
+}
+.filter-form button {
+    padding: 8px 15px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px; /* Отступ справа */
+    margin-bottom: 10px; /* Отступ снизу */
+}
+.filter-form button:hover {
+    background-color: #45a049;
+}
+.filter-form button.reset {
+    background-color: #f44336;
+}
+.filter-form button.reset:hover {
+    background-color: #da190b;
+}
+
+/* Стиль для таблицы с турнирами */
+.tournaments-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.tournaments-table th,
+.tournaments-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+.tournaments-table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.tournaments-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.tournaments-table tr:hover {
+    background-color: #e9e9e9;
+}
+/* --- Основная структура страницы --- */
+.page-content {
+    display: flex; /* Используем flexbox для расположения блоков рядом */
+    gap: 20px; /* Пространство между блоками */
+    flex-wrap: wrap; /* Позволяет блокам переноситься на новую строку при нехватке места */
+    padding: 20px; /* Добавляем общий отступ содержимого */
+}
+ .tournaments-section {
+    flex: 2; /* Этот блок займет 2 части доступного пространства, будет шире */
+    min-width: 400px; /* Минимальная ширина для этого блока */
+}
+/* --- Стили для области фильтрации (теперь она внутри tournaments-section) --- */
+.tournaments-section .filter-container { /* Обертка для фильтров */
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    display: flex; /* Flexbox для элементов формы */
+    gap: 10px; /* Пространство между элементами */
+    flex-wrap: wrap; /* Перенос на новую строку при узком экране */
+}
+
+.tournaments-section .filter-container .filter-item { /* Отдельный элемент формы */
+    display: flex;
+    align-items: center;
+    gap: 5px; /* Отступ между меткой и полем ввода */
+}
+
+.tournaments-section .filter-container label {
+    font-weight: bold;
+}
+
+.tournaments-section .filter-container input[type="text"],
+.tournaments-section .filter-container input[type="date"],
+.tournaments-section .filter-container select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    min-width: 120px;
+    flex-grow: 1; /* Позволяет полям расширяться */
+}
+
+.tournaments-section .filter-container .buttons-wrapper {
+    display: flex;
+    gap: 10px;
+    margin-left: auto; /* Отталкиваем кнопки вправо */
+}
+
+.tournaments-section .filter-container button {
+    padding: 8px 15px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.tournaments-section .filter-container button:hover {
+    background-color: #45a049;
+}
+.tournaments-section .filter-container button.reset {
+    background-color: #f44336;
+}
+.tournaments-section .filter-container button.reset:hover {
+    background-color: #da190b;
+}
+/* --- Адаптивность --- */
+@media (max-width: 768px) {
+    .page-content {
+        flex-direction: column; /* Блоки располагаются друг под другом */
+        flex-wrap: unset; /* Убираем перенос */
+    }
+    .players-section {
+        flex: none; /* Сбрасываем flex grow */
+        width: 100%; /* Занимает всю ширину */
+        max-width: unset; /* Снимаем ограничение */
+    }
+    .tournaments-section {
+        flex: none; /* Сбрасываем flex grow */
+        width: 100%; /* Занимает всю ширину */
+        min-width: unset; /* Снимаем ограничение */
+    }

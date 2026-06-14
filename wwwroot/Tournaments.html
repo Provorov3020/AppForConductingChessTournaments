@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Турниры</title>
+    <link rel="stylesheet" href="Tournaments.css"/>
+    <style>
+        .highlight-check {
+            background-color: #ff6b6b !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }		
+    </style>
+</head>
+<body>
+    <main>
+        <nav>
+            <a href="tournaments.html">Турниры</a>
+            <a href="chess-tournament.html">Главная</a>
+        </nav>
+        <section id="createTournamentSection">
+            <div class="flex-container"> 
+                <div class="left-sidebar">
+                    <div class="form-area">   
+                        <h2>Создать турнир</h2>
+                        <form id="createTournamentForm">
+                            <div class="form-group">
+                                <label for="tournamentName">Название турнира</label>
+                                <input type="text" id="tournamentName" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="tournamentDate">Дата проведения</label>
+                                <input type="date" id="tournamentDate" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="tournamentTime">Время начала проведения</label>
+                                <input type="time" id="tournamentTime" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="playerCount">Количество участников (2-10)</label>
+                                <input type="number" id="playerCount" min="2" max="10" value="2" required />
+                            </div>
+                            <button class="styled-button" type="submit">Создать турнир</button>	
+                        </form>
+                        <div class="error" id="createTournamentError">
+                        </div>
+                    </div>	
+                </div>  
+                <div id="chessBoard"></div>
+            </div>
+        </section>             
+		
+        <div class="button-row">
+            <button class="styledbtnStart-button" id="btnStart">Запуск игры</button>
+            <button class="styledbtnPause-button" id="btnPause" disabled>Пауза</button>
+            <button class="styledbtnResume-button" id="btnResume" disabled>Возобновить</button>
+            <button class="styledbtnEnd-button" id="btnEnd" disabled>Завершить игру</button>
+        </div>
+        <div id="timer" style="font-size: 24px; margin-top: 10px;">10:00</div>
+        <div class="chessboard" aria-label="Шахматное поле"></div>
+
+        <div id="result"></div>
+    </main>
+
+    <script>
+        const chessboard = document.querySelector('.chessboard');
+        const size = 8;
+        let boardState = [
+            ["♜","♞","♝","♛","♚","♝","♞","♜"],
+            ["♟","♟","♟","♟","♟","♟","♟","♟"],
+            [".",".",".",".",".",".",".","."],
+            [".",".",".",".",".",".",".","."],
+            [".",".",".",".",".",".",".","."],
+            [".",".",".",".",".",".",".","."],
+            ["♙","♙","♙","♙","♙","♙","♙","♙"],
+            ["♖","♘","♗","♕","♔","♗","♘","♖"]
+        ];  
+        let selectedCell = null;
+        let selectedPos = null;
+        let turn = 'white';
+        let gameActive = false;		
+        let gamePaused = true;
+        let gameStarted = false;
+        const resultDiv = document.getElementById('result');
+		
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnResume = document.getElementById('btnResume');
+        const btnEnd = document.getElementById('btnEnd');
+         
+		let time = 10 * 60; // 10 минут в секундах
+        let timerInterval = null;
+		
+		// Функция обновления отображения таймера
+        function updateTimer() {
+        let minutes = Math.floor(time / 60).toString().padStart(2, '0');
+        let seconds = (time % 60).toString().padStart(2, '0');
+        document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+        if (time === 0) {
+           clearInterval(timerInterval);
+           gameActive = false;
+           resultDiv.textContent = 'Время вышло! Игра окончена.';
+           btnStart.disabled = false;
+           btnPause.disabled = true;
+           btnResume.disabled = true;
+           btnEnd.disabled = true;
+           // Можно вызвать функцию определения победителя или завершения игры
+           announceWinner();
+    }
+}
+      // Запуск таймера
+function startTimer() {
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        if (gameActive && time > 0) {
+            time--;
+            updateTimer();
+        }
+    }, 1000);
+}
+
+// Остановка таймера
+function pauseTimer() {
+    clearInterval(timerInterval);
+}
+
+// Сброс таймера
+function resetTimer() {
+    clearInterval(timerInterval);
+    time = 10 * 60;
+    updateTimer();
+}
+
+// Инициализация таймера при загрузке страницы
+updateTimer();  
+        // --- Добавленные переменные для состояния игры ---
+        let isCheckState = { white: false, black: false };
+        let isCheckmateState = { white: false, black: false };
+        let isStalemateState = { white: false, black: false };
+
+        // --- НОВАЯ ФУНКЦИЯ: Проверка наличия короля на доске ---
+        function hasKing(color) {
+            const kingChar = color === 'white' ? '♔' : '♚';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (boardState[r][c] === kingChar) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Проверка шаха ---
+        function isCheck(turnColor) {
+            const kingChar = turnColor === 'white' ? '♔' : '♚';
+            let kingPos = null;
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (boardState[r][c] === kingChar) {
+                        kingPos = {row: r, col: c};
+                        break;
+                    }
+                }
+                if (kingPos) break;
+            }
+            if (!kingPos) return false;
+
+            const opponentColor = turnColor === 'white' ? 'black' : 'white';
+            const opponentPieces = opponentColor === 'white' ? '♙♖♘♗♕♔' : '♟♜♞♝♛♚';
+
+            // Проверим, атакует ли какая-либо фигура противника короля
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = boardState[r][c];
+                    if (opponentPieces.includes(piece)) {
+                        if (canMove(r, c, kingPos.row, kingPos.col, opponentColor, true)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Проверка мата ---
+        function isCheckmate(turnColor) {
+            if (!isCheck(turnColor)) return false;
+
+            // Попробуем все возможные ходы для игрока
+            const playerPieces = turnColor === 'white' ? '♙♖♘♗♕♔' : '♟♜♞♝♛♚';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = boardState[r][c];
+                    if (playerPieces.includes(piece)) {
+                        for (let tr = 0; tr < 8; tr++) {
+                            for (let tc = 0; tc < 8; tc++) {
+                                if (canMove(r, c, tr, tc, turnColor, false)) {
+                                    // Сделаем ход на временной доске
+                                    const originalTarget = boardState[tr][tc];
+                                    boardState[tr][tc] = boardState[r][c];
+                                    boardState[r][c] = '.';
+                                    
+                                    const stillInCheck = isCheck(turnColor);
+                                    
+                                    // Восстановим доску
+                                    boardState[r][c] = piece;
+                                    boardState[tr][tc] = originalTarget;
+                                    
+                                    if (!stillInCheck) {
+                                        return false; // Найден ход, избавляющий от шаха
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Проверка пата ---
+        function isStalemate(turnColor) {
+            if (isCheck(turnColor)) return false; // Если шах, то не пат
+
+            // Проверим, есть ли возможные ходы
+            const playerPieces = turnColor === 'white' ? '♙♖♘♗♕♔' : '♟♜♞♝♛♚';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = boardState[r][c];
+                    if (playerPieces.includes(piece)) {
+                        for (let tr = 0; tr < 8; tr++) {
+                            for (let tc = 0; tc < 8; tc++) {
+                                if (canMove(r, c, tr, tc, turnColor, false)) {
+                                    return false; // Найден возможный ход
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        // --- МОДИФИЦИРОВАННАЯ ФУНКЦИЯ: canMove с параметром ignoreCheck ---
+        function canMove(fromRow, fromCol, toRow, toCol, turnColor, ignoreCheck = false) {
+            const piece = boardState[fromRow][fromCol];
+            const targetPiece = boardState[toRow][toCol];
+
+            if (fromRow === toRow && fromCol === toCol) return false;
+
+            // Проверка цвета фигуры
+            const isPieceWhite = isWhitePiece(piece);
+            const isPieceBlack = isBlackPiece(piece);
+            if (turnColor === 'white' && !isPieceWhite) return false;
+            if (turnColor === 'black' && !isPieceBlack) return false;
+
+            // Нельзя ходить на клетку со своей фигурой
+            if (targetPiece !== '.') {
+                const isTargetWhite = isWhitePiece(targetPiece);
+                const isTargetBlack = isBlackPiece(targetPiece);
+                if (isPieceWhite && isTargetWhite) return false;
+                if (isPieceBlack && isTargetBlack) return false;
+            }
+
+            const deltaRow = toRow - fromRow;
+            const deltaCol = toCol - fromCol;
+            const adRow = Math.abs(deltaRow);
+            const adCol = Math.abs(deltaCol);
+
+            // Пешка
+            if (piece === '♙' || piece === '♟') {
+                const forward = (piece === '♙') ? -1 : 1;
+                const startRow = (piece === '♙') ? 6 : 1;
+
+                // Ход вперед
+                if (deltaCol === 0) {
+                    if (deltaRow === forward && targetPiece === '.') return true;
+                    if (fromRow === startRow && deltaRow === 2 * forward &&
+                        targetPiece === '.' &&
+                        boardState[fromRow + forward][fromCol] === '.') return true;
+                    return false;
+                }
+
+                // По диагонали "поесть"
+                if (adCol === 1 && deltaRow === forward && targetPiece !== '.') {
+                    if ((piece === '♙' && isBlackPiece(targetPiece)) ||
+                        (piece === '♟' && isWhitePiece(targetPiece))) return true;
+                    return false;
+                }
+                return false;
+            }
+
+            // Ладья
+            if (piece === '♖' || piece === '♜') {
+                if (deltaRow !== 0 && deltaCol !== 0) return false;
+                if (!isPathClear(fromRow, fromCol, toRow, toCol)) return false;
+                return true;
+            }
+
+            // Конь
+            if (piece === '♘' || piece === '♞') {
+                if ((adRow === 2 && adCol === 1) || (adRow === 1 && adCol === 2)) return true;
+                return false;
+            }
+
+            // Слон
+            if (piece === '♗' || piece === '♝') {
+                if (adRow !== adCol) return false;
+                if (!isPathClear(fromRow, fromCol, toRow, toCol)) return false;
+                return true;
+            }
+
+            // Ферзь
+            if (piece === '♕' || piece === '♛') {
+                const straight = (deltaRow === 0 || deltaCol === 0);
+                const diagonal = (adRow === adCol);
+                if (!(straight || diagonal)) return false;
+                if (!isPathClear(fromRow, fromCol, toRow, toCol)) return false;
+                return true;
+            }
+
+            // Король
+            if (piece === '♔' || piece === '♚') {
+                if (adRow <= 1 && adCol <= 1) {
+                    // Если проверяем ход, а не просто атаку, проверим шах
+                    if (!ignoreCheck) {
+                        // Сделаем ход на временной доске и проверим шах
+                        const originalTarget = boardState[toRow][toCol];
+                        boardState[toRow][toCol] = boardState[fromRow][fromCol];
+                        boardState[fromRow][fromCol] = '.';
+                        
+                        const stillInCheck = isCheck(turnColor);
+                        
+                        // Восстановим доску
+                        boardState[fromRow][fromCol] = piece;
+                        boardState[toRow][toCol] = originalTarget;
+                        
+                        if (stillInCheck) return false;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            return false;
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Обновление состояния игры ---
+        function updateGameState() {
+            // Проверка на съедение короля
+            if (!hasKing('white')) {
+                resultDiv.textContent = 'Король белых съеден! Победили чёрные!';
+                gameActive = false;
+                return;
+            }
+            if (!hasKing('black')) {
+                resultDiv.textContent = 'Король чёрных съеден! Победили белые!';
+                gameActive = false;
+                return;
+            }
+
+            isCheckState.white = isCheck('white');
+            isCheckState.black = isCheck('black');
+            isCheckmateState.white = isCheckmate('white');
+            isCheckmateState.black = isCheckmate('black');
+            isStalemateState.white = isStalemate('white');
+            isStalemateState.black = isStalemate('black');
+
+            // Подсветка королей
+            clearKingHighlight();
+            if (isCheckState.white) {
+                highlightKing('white');
+            }
+            if (isCheckState.black) {
+                highlightKing('black');
+            }
+
+            // Вывод сообщений
+            if (isCheckmateState.white) {
+                resultDiv.textContent = 'Шах и мат! Победили чёрные!';
+                gameActive = false;
+            } else if (isCheckmateState.black) {
+                resultDiv.textContent = 'Шах и мат! Победили белые!';
+                gameActive = false;
+            } else if (isStalemateState.white || isStalemateState.black) {
+                resultDiv.textContent = 'Пат! Ничья!';
+                gameActive = false;
+            } else if (isCheckState[turn]) {
+                resultDiv.textContent = `Шах! Ходят ${turn === 'white' ? 'белые' : 'чёрные'}.`;
+            } else {
+                resultDiv.textContent = `Ходят ${turn === 'white' ? 'белые' : 'чёрные'}.`;
+            }
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Подсветка короля ---
+        function highlightKing(turnColor) {
+            const kingChar = turnColor === 'white' ? '♔' : '♚';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (boardState[r][c] === kingChar) {
+                        const cell = document.querySelector(`[data-row='${r}'][data-col='${c}']`);
+                        if (cell) cell.classList.add('highlight-check');
+                    }
+                }
+            }
+        }
+
+        // --- НОВАЯ ФУНКЦИЯ: Снятие подсветки королей ---
+        function clearKingHighlight() {
+            document.querySelectorAll('.highlight-check').forEach(cell => cell.classList.remove('highlight-check'));
+        }
+
+        function isPathClear(fromRow, fromCol, toRow, toCol) {
+            const deltaRow = toRow - fromRow;
+            const deltaCol = toCol - fromCol;
+
+            const stepRow = deltaRow === 0 ? 0 : deltaRow / Math.abs(deltaRow);
+            const stepCol = deltaCol === 0 ? 0 : deltaCol / Math.abs(deltaCol);
+
+            let currentRow = fromRow + stepRow;
+            let currentCol = fromCol + stepCol;
+
+            while (currentRow !== toRow || currentCol !== toCol) {
+                if (boardState[currentRow][currentCol] !== '.') return false;
+                currentRow += stepRow;
+                currentCol += stepCol;
+            }
+            return true;
+        }
+        
+        function doMove(fromRow, fromCol, toRow, toCol) {
+            boardState[toRow][toCol] = boardState[fromRow][fromCol];
+            boardState[fromRow][fromCol] = '.';
+
+            updateCell(fromRow, fromCol);
+            updateCell(toRow, toCol);
+        }
+        
+        function updateCell(row, col) {
+            const index = row * size + col;
+            const cell = chessboard.children[index];
+            cell.innerHTML = '';
+            const piece = boardState[row][col];
+            if (piece !== '.') {
+                const span = document.createElement('span');
+                span.textContent = piece;
+                span.classList.add(isWhitePiece(piece) ? 'white-piece' : 'black-piece');
+                cell.appendChild(span);
+            }
+        }
+
+        function highlightPossibleMoves(row, col) {
+            clearHighlights();
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (canMove(row, col, r, c, turn, false)) {
+                        const cell = document.querySelector(`[data-row='${r}'][data-col='${c}']`);
+                        if (cell) cell.classList.add('highlight');
+                    }
+                }
+            }
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.highlight').forEach(cell => cell.classList.remove('highlight'));
+        }
+
+        function selectCell(cell, row, col) {
+            selectedCell = cell;
+            selectedPos = { row, col };
+            cell.classList.add('selected');
+        }
+
+        function deselectCell() {
+            if (selectedCell) {
+                selectedCell.classList.remove('selected');
+                selectedCell = null;
+                selectedPos = null;
+            }
+        }
+
+        function isWhitePiece(piece) {
+            return "♙♖♘♗♕♔".includes(piece);
+        }
+
+        function isBlackPiece(piece) {
+            return "♟♜♞♝♛♚".includes(piece);
+        }
+
+        // --- МОДИФИЦИРОВАННАЯ ФУНКЦИЯ: onCellClick ---
+        function onCellClick(e) {
+            if (!gameActive) return;
+            if (isCheckmateState.white || isCheckmateState.black || isStalemateState.white || isStalemateState.black) return;
+
+            const cell = e.currentTarget;
+            const row = +cell.dataset.row;
+            const col = +cell.dataset.col;
+            const piece = boardState[row][col];
+            const isTurnWhite = (turn === 'white');
+
+            if (selectedCell === null) {
+                if (piece === '.') {
+                    return;
+                }
+                if (isTurnWhite && !isWhitePiece(piece)) {
+                    return;
+                }
+                if (!isTurnWhite && !isBlackPiece(piece)) {
+                    return;
+                }   
+                selectCell(cell, row, col);
+                highlightPossibleMoves(row, col);
+                return;
+            }
+
+            if (row === selectedPos.row && col === selectedPos.col) {
+                deselectCell();
+                return;
+            }
+
+            if (canMove(selectedPos.row, selectedPos.col, row, col, turn, false)) {
+                // Сделаем ход
+                const originalTarget = boardState[row][col];
+                boardState[row][col] = boardState[selectedPos.row][selectedPos.col];
+                boardState[selectedPos.row][selectedPos.col] = '.';
+
+                updateCell(selectedPos.row, selectedPos.col);
+                updateCell(row, col);
+
+                deselectCell();
+                clearHighlights();
+
+                // Проверим состояние игры после хода
+                turn = (turn === 'white') ? 'black' : 'white';
+                updateGameState();
+            } else {
+                // Попробуем выбрать другую фигуру
+                if (piece !== '.' && 
+                    ((isTurnWhite && isWhitePiece(piece)) || (!isTurnWhite && isBlackPiece(piece)))) {
+                    deselectCell();
+                    selectCell(cell, row, col);
+                    highlightPossibleMoves(row, col);
+                } else {
+                    deselectCell();
+                    clearHighlights();
+                }
+            }
+        }
+
+        function createBoard() {
+            chessboard.innerHTML = '';
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col < size; col++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');	  
+                    if ((row + col) % 2 === 0) {
+                        cell.classList.add('light');
+                    } else {
+                        cell.classList.add('dark');
+                    }
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+
+                    const piece = boardState[row][col];
+                    if (piece !== '.') {
+                        const pieceSpan = document.createElement('span');
+                        pieceSpan.textContent = piece;
+                        pieceSpan.classList.add(isWhitePiece(piece) ? 'white-piece' : 'black-piece');
+                        cell.appendChild(pieceSpan);
+                    }
+                    cell.addEventListener('click', onCellClick);
+                    chessboard.appendChild(cell);
+                }
+            }
+        }
+
+        function announceWinner() {
+            // Простая логика - если игра завершена до мата/пата, то ничья
+            if (!isCheckmateState.white && !isCheckmateState.black) {
+                resultDiv.textContent = 'Игра завершена досрочно. Ничья.';
+            }
+        }
+
+        // --- МОДИФИЦИРОВАННАЯ ФУНКЦИЯ: btnStart click ---
+        btnStart.addEventListener('click', () => {		
+            if (!gameActive) {
+                gameActive = true;
+                turn = 'white';
+                selectedCell = null;
+                selectedPos = null;
+                // Сброс состояний
+                isCheckState = { white: false, black: false };
+                isCheckmateState = { white: false, black: false };
+                isStalemateState = { white: false, black: false };
+                
+                resultDiv.textContent = 'Игра началась. Ходят белые.';
+            
+                boardState = [
+                    ["♜","♞","♝","♛","♚","♝","♞","♜"],
+                    ["♟","♟","♟","♟","♟","♟","♟","♟"],
+                    [".",".",".",".",".",".",".","."],
+                    [".",".",".",".",".",".",".","."],
+                    [".",".",".",".",".",".",".","."],
+                    [".",".",".",".",".",".",".","."],
+                    ["♙","♙","♙","♙","♙","♙","♙","♙"],
+                    ["♖","♘","♗","♕","♔","♗","♘","♖"]
+                ];
+
+                btnStart.disabled = true;
+                btnPause.disabled = false;
+                btnResume.disabled = true;
+                btnEnd.disabled = false;
+                createBoard();    
+                resetTimer();
+                startTimer();				
+            }
+        });
+
+        btnPause.addEventListener('click', () => {
+            if (gameActive) {
+                gameActive = false;
+                deselectCell();
+                resultDiv.textContent = 'Игра на паузе...';
+                btnPause.disabled = true;
+                btnResume.disabled = false;
+				
+				pauseTimer();
+            }
+        });
+
+        btnResume.addEventListener('click', () => {
+            if (!gameActive) {
+                gameActive = true;
+                resultDiv.textContent = `Игра возобновлена. Ходят ${turn === 'white' ? 'белые' : 'чёрные'}.`;
+                btnPause.disabled = false;
+                btnResume.disabled = true;
+				
+				startTimer();
+            }
+        });
+
+        // --- МОДИФИЦИРОВАННАЯ ФУНКЦИЯ: btnEnd click ---
+        btnEnd.addEventListener('click', () => {		
+            if (gameActive || btnStart.disabled) {
+                gameActive = false;
+                deselectCell();
+                resultDiv.textContent = 'Игра завершена.';
+                btnStart.disabled = false;
+                btnPause.disabled = true;
+                btnResume.disabled = true;
+                btnEnd.disabled = true;			
+
+                resetTimer();				
+			   
+			  // Можно добавить здесь логику подсчёта и объявления победителя (упрощённо, как пример)
+                announceWinner();
+            }
+        });
+		createBoard();
+    </script>
+</body>
+</html>

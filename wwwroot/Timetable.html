@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Расписание</title>
+    <link rel="stylesheet" href="Timetable.css"/>
+</head>
+<body>	
+	<nav>
+            <a href="players.html">Игроки</a>
+            <a href="chess-tournament.html">Главная</a>
+    </nav>
+	<section class="parties-section">
+	    <h1>Расписание партий</h1>
+		<!-- Таблица расписания партий -->
+            <table id="SchedulePartiesTable" class="ScheduleParties-table">
+                <thead>
+                    <tr>
+                        <th>№</th>                        
+                        <th>Дата</th>
+                        <th>Время</th>                      
+                        <th>Количество участников</th>
+                        <th>Действия</th>					
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Данные из таблицы Parties -->
+                    <tr>
+                        <td>1</td>                        
+                        <td>20.12.2025</td>
+                        <td>14:30</td>                      
+                        <td>6</td>    
+                        <td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>	
+                    </tr>
+                    <tr>
+                        <td>2</td>                        
+                        <td>20.12.2025</td>
+                        <td>16:00</td>                        
+                        <td>8</td>   
+                        <td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>							
+                    </tr>
+                    <tr>
+                        <td>3</td>                        
+                        <td>03.04.2026</td>
+                        <td>10:00</td>                       
+                        <td>10</td>  
+						<td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>			
+                    </tr>
+                    <tr>
+                        <td>4</td>                        
+                        <td>06.04.2026</td>
+                        <td>12:30</td>                        
+                        <td>4</td>   
+						<td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>	
+                    </tr>
+                    <tr>
+                        <td>5</td>                       
+                        <td>07.04.2026</td>
+                        <td>14:00</td>                        
+                        <td>8</td>   
+						<td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>	
+                    </tr>
+                    <tr>
+                        <td>6</td>                        
+                        <td>08.04.2026</td>
+                        <td>16:30</td>                        
+                        <td>4</td>     
+						<td><button class="edit-button" onclick="startEditParty(this)">Редактировать</button></td>	
+                    </tr>                   
+                </tbody>
+            </table>
+			 <!-- Кнопка для имитации автогенерации -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="edit-button" onclick="autoGenerateRow()">Добавить новую партию</button>
+        </div>
+    </section>	
+   <script>
+	// --- Функции редактирования ---
+
+    /**
+     * Вспомогательная функция для экранирования HTML-сущностей.
+     * @param {string} str - Строка для экранирования.
+     * @returns {string} Экранированная строка.
+     */
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    /**
+     * Начинает режим редактирования для строки таблицы.
+     * @param {HTMLButtonElement} button - Кнопка "Редактировать", которую нажали.
+     */
+    function startEditParty(button) {
+        const row = button.closest('tr'); // Находим родительскую строку
+        const cells = row.cells;
+
+        // Сохраняем исходное содержимое ячеек (кроме последней с кнопками)
+        const originalData = [];
+        for (let i = 0; i < cells.length - 1; i++) {
+            originalData.push(cells[i].innerText.trim()); // Используем innerText для получения чистого текста
+        }
+        // Сохраняем HTML кнопки "Редактировать"
+        const originalEditButtonHTML = button.outerHTML; // Сохраняем как HTML, чтобы потом восстановить
+
+        // Преобразуем каждую ячейку (кроме № и Действия) в поле ввода
+        // ID (№) - делаем readonly
+        const idCell = cells[0];
+        idCell.innerHTML = `<input type="text" value="${escapeHtml(originalData[0])}" readonly class="readonly-input">`;
+
+        // Дата (формат ДД.ММ.ГГГГ)
+        const dateCell = cells[1];
+        const dateParts = originalData[1].split('.');
+        let formattedDateForInput = '';
+        if (dateParts.length === 3) {
+            // Пересобираем в YYYY-MM-DD
+            formattedDateForInput = `${dateParts[2]}-${dateParts[1].padStart(2, '0')}-${dateParts[0].padStart(2, '0')}`;
+        }
+        dateCell.innerHTML = `<input type="date" value="${escapeHtml(formattedDateForInput)}">`;
+
+        // Время (формат ЧЧ:MM)
+        const timeCell = cells[2];
+        timeCell.innerHTML = `<input type="time" value="${escapeHtml(originalData[2])}">`;
+
+        // Количество участников
+        const participantsCell = cells[3];
+        participantsCell.innerHTML = `<input type="number" value="${escapeHtml(originalData[3])}" min="1">`;
+
+        // --- Создаем и добавляем кнопки "Сохранить" и "Отмена" ---
+        const actionsCell = cells[cells.length - 1];
+        actionsCell.innerHTML = ''; // Очищаем ячейку перед добавлением новых кнопок
+
+        const saveButton = document.createElement('button');
+        saveButton.textContent = 'Сохранить';
+        saveButton.className = 'save-button'; // Можно добавить CSS класс
+        saveButton.onclick = function() {
+            saveEditParty(this, originalData, originalEditButtonHTML);
+        };
+        actionsCell.appendChild(saveButton);
+
+        const cancelButton = document.createElement('button');
+        cancelButton.textContent = 'Отмена';
+        cancelButton.className = 'cancel-button'; // Можно добавить CSS класс
+        cancelButton.onclick = function() {
+            cancelEditParty(this, originalData, originalEditButtonHTML);
+        };
+        actionsCell.appendChild(cancelButton);
+
+        row.classList.add('editing-row'); // Для возможной стилизации
+    }
+
+    /**
+     * Сохраняет изменения в строке таблицы.
+     * @param {HTMLButtonElement} button - Кнопка "Сохранить".
+     * @param {string[]} originalData - Массив с оригинальным содержимым ячеек (до редактирования).
+     * @param {string} originalEditButtonHTML - HTML оригинальной кнопки "Редактировать".
+     */
+    function saveEditParty(button, originalData, originalEditButtonHTML) {
+        const row = button.closest('tr');
+        const cells = row.cells;
+
+        // Получаем значения из полей ввода
+        const idInput = cells[0].querySelector('input');
+        const dateInput = cells[1].querySelector('input');
+        const timeInput = cells[2].querySelector('input');
+        const participantsInput = cells[3].querySelector('input');
+
+        // Проверка, что все поля заполнены
+        if (!dateInput.value || !timeInput.value || !participantsInput.value) {
+            alert("Пожалуйста, заполните все поля (дата, время, количество участников).");
+            return;
+        }
+
+        // Получаем значения из полей ввода
+        const newId = idInput.value;
+        const newDateStr = dateInput.value; // YYYY-MM-DD
+        const newTime = timeInput.value; // HH:MM
+        const newParticipants = participantsInput.value;
+
+        // Форматируем дату обратно в ДД.ММ.ГГГГ
+        const dateDisplay = newDateStr.split('-').reverse().join('.');
+
+        // Обновляем содержимое ячеек, восстанавливая их как текст
+        cells[0].innerText = newId;
+        cells[1].innerText = dateDisplay;
+        cells[2].innerText = newTime;
+        cells[3].innerText = newParticipants;
+
+        // Восстанавливаем кнопку "Редактировать"
+        cells[cells.length - 1].innerHTML = originalEditButtonHTML;
+
+        row.classList.remove('editing-row');
+        console.log(`Данные для партии №${newId} сохранены.`);
+    }
+
+    /**
+     * Отменяет режим редактирования, восстанавливая исходные данные.
+     * @param {HTMLButtonElement} button - Кнопка "Отмена".
+     * @param {string[]} originalData - Массив с оригинальным содержимым ячеек (до редактирования).
+     * @param {string} originalEditButtonHTML - HTML оригинальной кнопки "Редактировать".
+     */
+    function cancelEditParty(button, originalData, originalEditButtonHTML) {
+        const row = button.closest('tr');
+        const cells = row.cells;
+
+        // Восстанавливаем исходное содержимое ячеек
+        cells[0].innerText = originalData[0];
+        cells[1].innerText = originalData[1];
+        cells[2].innerText = originalData[2];
+        cells[3].innerText = originalData[3];
+
+        // Восстанавливаем кнопку "Редактировать"
+        cells[cells.length - 1].innerHTML = originalEditButtonHTML;
+
+        row.classList.remove('editing-row');
+    }
+
+    /**
+     * Добавляет новую строку в таблицу.
+     */
+    function autoGenerateRow() {
+        const tableBody = document.querySelector('#SchedulePartiesTable tbody');
+        if (!tableBody) return;
+
+        const rows = tableBody.getElementsByTagName('tr');
+        const nextId = rows.length > 0 ? parseInt(rows[rows.length - 1].cells[0].textContent.trim()) + 1 : 1;
+
+        // Устанавливаем дату на следующий день
+        const today = new Date();
+        today.setDate(today.getDate() + 1);
+        // Форматируем дату в соответствии с локалью ('ru-RU') и переводим в формат ДД.ММ.ГГГГ
+        const displayDate = today.toLocaleDateString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        }).split('.').map(part => part.padStart(2, '0')).join('.');
+
+        const defaultTime = "10:00";
+        const defaultParticipants = "4";
+
+        // Создаем новую строку и затем вставляем ее
+        const newRow = tableBody.insertRow(); // Вставляет строку в конец тела таблицы
+        const cellId = newRow.insertCell(0);
+        const cellDate = newRow.insertCell(1);
+        const cellTime = newRow.insertCell(2);
+        const cellParticipants = newRow.insertCell(3);
+        const cellActions = newRow.insertCell(4);
+
+        cellId.innerText = nextId;
+        cellDate.innerText = displayDate;
+        cellTime.innerText = defaultTime;
+        cellParticipants.innerText = defaultParticipants;
+
+        // Создаем кнопку "Редактировать" для новой строки
+        const editButton = document.createElement('button');
+        editButton.textContent = 'Редактировать';
+        editButton.className = 'edit-button';
+        editButton.onclick = function() { startEditParty(this); };
+        cellActions.appendChild(editButton);
+    }
+
+</script>
+</body>
+</html>

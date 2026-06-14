@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Авторизация</title>
+	<link rel="stylesheet" href="Auth_on_chess_tournament.css">
+  </head>
+<body>
+   <div class="container">
+   <div class="roles">
+    <select id="roleSelect">
+        <option value="player">Обычный пользователь - игрок</option>
+        <option value="organizer">Организатор</option>
+        <option value="admin">Администратор</option>
+    </select>
+</div>
+   <!-- Форма авторизации -->	
+<div class="auth-form" id="loginFormContainer">
+            <h2>Авторизация</h2>
+            <form id="loginForm" onsubmit="return validateLogin();">
+			<div class="input-container">
+                <input type="text" id="loginUsername" placeholder="Логин" required />	
+				<span id="loginUsernameError" class="error"></span>	
+				</div>
+				<div class="input-container">
+				    <div class="password-wrapper">
+                <input type="password" id="loginPassword" placeholder="Пароль" required />
+                <span class="toggle-password" id="togglePassword" title="Показать/скрыть пароль">👁️</span>
+				<span id="passwordUsernameError" class="error"></span>	                  
+                 </div> 
+				 </div>
+				 <button type="submit" class="auth-button">Войти</button> 				 
+				<a href="Chess-tournament.html"> Шахматный портал </a></p>
+				<a href="SuccessLogin.html">Проверка авторизации</a></p>
+    </form>
+       </div>
+	   </div>  
+	   <script>
+function validateLogin() {
+    const role = document.getElementById('roleSelect').value;
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    // Пример "админских" данных (для проверки)
+    const adminUser = {
+        username: "admin",
+        password: "adminpass"
+    };
+    // Пример "организаторских" данных (для проверки)
+    const organizerUser = {
+        username: "organizer",
+        password: "organizerpass"
+    };
+     // Пример "обычных пользовательских" данных (для проверки)
+    const playerUser = {
+        username: "player",
+        password: "playerpass"
+    };
+    // Если выбрана роль админ, проверяем, что данные совпадают с "админскими"
+    if (role === "admin") {
+        if (username !== adminUser.username || password !== adminUser.password) {
+            alert("Ошибка авторизации: неверные данные для роли Администратор.");
+            return false;  // Отмена отправки формы
+        }
+    }
+    // Если выбрана роль организатор, проверяем, что данные совпадают с "организаторскими"
+    if (role === "organizer") {
+        if (username !== organizerUser.username || password !== organizerUser.password) {
+            alert("Ошибка авторизации: неверные данные для роли Организатор.");
+            return false;  // Отмена отправки формы
+        }
+    }
+    // Если выбрана роль обычный пользователь, проверяем, что данные совпадают с "обычными"
+    if (role === "player") {
+        if (username !== playerUser.username || password !== playerUser.password) {
+            alert("Ошибка авторизации: неверные данные для роли Обычный пользователь.");
+            return false;  // Отмена отправки формы
+        }
+    }
+
+    return true; // Разрешить отправку формы
+}
+  const togglePassword = document.getElementById('togglePassword');
+  const passwordInput = document.getElementById('loginPassword');
+
+  togglePassword.addEventListener('click', () => {
+  if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      togglePassword.textContent = '🙈';
+    } else {
+      passwordInput.type = 'password';
+      togglePassword.textContent = '👁️';
+    }
+  });
+ </script>
+ </div>
+ </div>
+ <script src = "Logic_Form-RegLogin.js"></script> 
+</body>
+</html>

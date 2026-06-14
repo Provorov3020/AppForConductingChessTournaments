@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Игроки</title>
+    <link rel="stylesheet" href="Players.css"/>
+</head>
+<body>	
+	<nav>
+            <a href="players.html">Игроки</a>
+            <a href="chess-tournament.html">Главная</a>
+    </nav>
+	
+	<div class="container">
+	    <h1>Список игроков</h1>
+		
+		<!-- Раскрывающийся список игроков -->
+		<details>
+		    <summary>Показать список игроков</summary>
+			<ul class="player-list">
+			    <li class="player-item-details">
+				    <strong>ФИО:</strong> Проворов Александр Сергеевич<br>
+					<strong>Возраст:</strong> 23
+				</li>
+                <li class="player-item-details">
+				    <strong>ФИО:</strong> Морозов Станислав Николаевич<br>
+					<strong>Возраст:</strong> 23
+				</li>
+				<li class="player-item-details">
+				    <strong>ФИО:</strong> Самойлов Виктор Андреевич<br>
+					<strong>Возраст:</strong> 22
+				</li>
+				<li class="player-item-details">
+                    <strong>ФИО:</strong> Романов Дмитрий Петрович<br>
+                    <strong>Возраст:</strong> 22
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Колесников Евгений Семенович<br>
+                    <strong>Возраст:</strong> 23
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Лесков Григорий Аркадьевич<br>
+                    <strong>Возраст:</strong> 22
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Анисимов Роман Витальевич<br>
+                    <strong>Возраст:</strong> 23
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Жуков Богдан Романович<br>
+                    <strong>Возраст:</strong> 23
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Филатов Михаил Юрьевич<br>
+                    <strong>Возраст:</strong> 22
+                </li>
+                <li class="player-item-details">
+                    <strong>ФИО:</strong> Данилов Денис Иванович<br>
+                    <strong>Возраст:</strong> 23
+                </li>	
+			</ul>
+		</details>
+	</div>
+	<section class="tournaments-section">
+            <h1>Фильтрация турниров</h1>
+            <!-- Форма фильтрации -->
+            <div class="filter-form">
+                <input type="text" id="filterSearch" placeholder="Поиск по названию...">
+                <input type="date" id="filterDate" placeholder="Дата">
+                <select id="filterFormat">
+                    <option value="">Все форматы</option>
+                    <option value="Круговая система">Круговая система</option>
+                    <option value="Швейцарская система">Швейцарская система</option>
+                    <!-- Можно добавить другие форматы, если есть -->
+                </select>
+                <button onclick="applyFilters()">Применить</button>
+                <button onclick="resetFilters()" class="reset">Сбросить</button>
+            </div>
+			<!-- Таблица турниров -->
+            <table id="tournamentsTable" class="tournaments-table">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Название</th>
+                        <th>Дата</th>
+                        <th>Время</th>
+                        <th>Место</th>
+                        <th>Количество участников</th>                       
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Данные из таблицы Tournaments -->
+                    <tr>
+                        <td>1</td>
+                        <td>Круговая система</td>
+                        <td>20.12.2025</td>
+                        <td>14:30</td>
+                        <td>Шахматный клуб</td>
+                        <td>6</td>                       
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Круговая система</td>
+                        <td>20.12.2025</td>
+                        <td>16:00</td>
+                        <td>Шахматный клуб</td>
+                        <td>8</td>                        
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Круговая система</td>
+                        <td>03.04.2026</td>
+                        <td>10:00</td>
+                        <td>Центральный дом шахматиста</td>
+                        <td>10</td>                       
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Швейцарская система</td>
+                        <td>06.04.2026</td>
+                        <td>12:30</td>
+                        <td>57 павильон ВДНХ</td>
+                        <td>4</td>                        
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Круговая система</td>
+                        <td>07.04.2026</td>
+                        <td>14:00</td>
+                        <td>Шахматный клуб</td>
+                        <td>8</td>                        
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Швейцарская система</td>
+                        <td>08.04.2026</td>
+                        <td>16:30</td>
+                        <td>Центральный дом шахматиста</td>
+                        <td>4</td>                       
+                    </tr>                   
+                </tbody>
+            </table>
+        </section>
+	</div>
+<script>
+	  // --- Функция фильтрации и поиска турниров ---
+    function applyFilters() {
+        // Получаем значение из поля поиска и переводим в верхний регистр
+        const searchInput = document.getElementById('filterSearch').value.toUpperCase();
+
+        // Получаем значение из поля даты. Ожидаем формат YYYY-MM-DD.
+        // Если поле пустое, фильтрация по дате не применяется.
+        const filterDateInput = document.getElementById('filterDate').value;
+
+        // Получаем значение выбранного формата, но оно пока не используется,
+        // так как в HTML нет соответствующего столбца в таблице.
+        // const filterFormatSelect = document.getElementById('filterFormat');
+        // const selectedFormatValue = filterFormatSelect.value;
+
+        const table = document.getElementById('tournamentsTable');
+        // Получаем таблицу tbody. Если ее нет, rows будет пустой.
+        const tbody = table.getElementsByTagName('tbody')[0];
+        const rows = tbody ? tbody.getElementsByTagName('tr') : [];
+
+        // Проходим по каждой строке таблицы
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const cells = row.getElementsByTagName('td');
+
+            // Проверяем, что в строке достаточно ячеек (минимум 3: №, Название, Дата)
+            if (cells.length < 3) {
+                row.style.display = 'none'; // Скрываем некорректные строки
+                continue; // Переходим к следующей строке
+            }
+
+            // Получаем текст из ячеек названия (индекс 1) и даты (индекс 2)
+            const title = cells[1].textContent.toUpperCase(); // Название турнира
+            const dateStr = cells[2].textContent.trim();      // Дата в формате ДД.ММ.ГГГГ
+
+            // --- Проверка по названию (общий поиск) ---
+            // Строка соответствует поиску, если title содержит searchInput
+            const searchMatch = title.includes(searchInput);
+
+            // --- Проверка по дате ---
+            let dateMatch = true; // По умолчанию считаем, что дата совпадает
+
+            // Если поле фильтра по дате заполнено (т.е. пользователь что-то выбрал)
+            if (filterDateInput) {
+                // Пытаемся преобразовать дату из строки таблицы (ДД.ММ.ГГГГ) в формат,
+                // который можно сравнить с filterDateInput (YYYY-MM-DD).
+                const dateParts = dateStr.split('.');
+                if (dateParts.length === 3) {
+                    const [day, month, year] = dateParts;
+                    // Форматируем дату из таблицы для сравнения
+                    // Важно, чтобы month и day были с двумя цифрами (например, 01, 03)
+                    const tableDateComparable = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+
+                    // Сравниваем отформатированную дату из таблицы с датой, введенной пользователем
+                    if (tableDateComparable !== filterDateInput) {
+                        dateMatch = false; // Даты не совпадают
+                    }
+                } else {
+                    // Если формат даты в таблице некорректен (не ДД.ММ.ГГГГ),
+                    // то она не может совпасть с выбранной датой.
+                    dateMatch = false;
+                }
+            }
+            // Если filterDateInput пуст, dateMatch остается true (нет фильтрации по дате)
+
+            // --- Отображаем строку, если все условия выполнены ---
+            // Строка отображается, только если оба условия (поиск и дата) истинны.
+            // Если мы захотим добавить фильтр по формату, здесь будет:
+            // if (searchMatch && dateMatch && formatMatch) { ... }
+            if (searchMatch && dateMatch) {
+                row.style.display = ''; // Показать строку
+            } else {
+                row.style.display = 'none'; // Скрыть строку
+            }
+        }
+    }
+
+    // Функция сброса фильтров
+    function resetFilters() {
+        document.getElementById('filterSearch').value = '';
+        // Для input type="date", установка пустой строки сбрасывает его значение.
+        document.getElementById('filterDate').value = '';
+        // Сбросить поле формата на значение по умолчанию ("Все форматы").
+        document.getElementById('filterFormat').value = '';
+        // После сброса полей, применяем фильтры, чтобы показать все строки.
+        applyFilters();
+    }
+</script>
+    <style>
+        .highlight-check {
+            background-color: #ff6b6b !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }		
+    </style>
+</body>
+</html>
